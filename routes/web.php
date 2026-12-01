@@ -1,0 +1,44 @@
+<?php
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HistoryController;
+use App\Http\Controllers\ItemController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ShoppingController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.attempt');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Master data (Tahap 1)
+    Route::get('/barang', [ItemController::class, 'index'])->name('items.index');
+    Route::post('/barang', [ItemController::class, 'store'])->name('items.store');
+    Route::put('/barang/{item}', [ItemController::class, 'update'])->name('items.update');
+    Route::patch('/barang/{item}/toggle', [ItemController::class, 'toggle'])->name('items.toggle');
+
+    Route::post('/kategori', [CategoryController::class, 'store'])->name('categories.store');
+    Route::put('/kategori/{category}', [CategoryController::class, 'update'])->name('categories.update');
+    Route::delete('/kategori/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
+
+    // Belanja (Tahap 2)
+    Route::get('/belanja', [ShoppingController::class, 'create'])->name('belanja');
+    Route::post('/belanja', [ShoppingController::class, 'store'])->name('belanja.store');
+    Route::post('/belanja/barang', [ShoppingController::class, 'quickItem'])->name('belanja.item');
+
+    // Riwayat
+    Route::get('/riwayat', [HistoryController::class, 'index'])->name('riwayat');
+    Route::get('/riwayat/{transaction}/edit', [ShoppingController::class, 'edit'])->name('riwayat.edit');
+    Route::put('/riwayat/{transaction}', [ShoppingController::class, 'update'])->name('riwayat.update');
+    Route::delete('/riwayat/{transaction}', [HistoryController::class, 'destroy'])->name('riwayat.destroy');
+
+    // Laporan
+    Route::get('/laporan', [ReportController::class, 'index'])->name('laporan');
+});

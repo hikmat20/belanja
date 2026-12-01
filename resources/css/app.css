@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+
+@source '../../storage/framework/views/*.php';
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+    /* Palet biru dongker. Skala 50/100/200/700 & slate berbalik otomatis di mode gelap. */
+    --color-emerald-50: rgb(var(--e50));
+    --color-emerald-100: rgb(var(--e100));
+    --color-emerald-200: rgb(var(--e200));
+    --color-emerald-300: #8aabdc;
+    --color-emerald-400: #5a85c6;
+    --color-emerald-500: #3a67ad;
+    --color-emerald-600: #1f4a8f;
+    --color-emerald-700: rgb(var(--e700));
+    --color-emerald-800: #112c59;
+    --color-emerald-900: #0c2145;
+    --color-emerald-950: #07142c;
+
+    --color-slate-50: rgb(var(--s50));
+    --color-slate-100: rgb(var(--s100));
+    --color-slate-200: rgb(var(--s200));
+    --color-slate-300: rgb(var(--s300));
+    --color-slate-400: rgb(var(--s400));
+    --color-slate-500: rgb(var(--s500));
+    --color-slate-600: rgb(var(--s600));
+    --color-slate-700: rgb(var(--s700));
+    --color-slate-800: rgb(var(--s800));
+    --color-slate-900: rgb(var(--s900));
+    --color-slate-950: rgb(var(--s950));
+}
+
+:root {
+    --e50: 238 243 251; --e100: 219 230 246; --e200: 185 205 236; --e700: 23 58 115;
+    --s50: 246 248 251; --s100: 237 241 246; --s200: 221 228 238; --s300: 195 205 219; --s400: 148 161 181;
+    --s500: 102 117 139; --s600: 75 89 109; --s700: 54 67 90; --s800: 31 42 61; --s900: 19 28 46; --s950: 10 17 32;
+}
+.dark {
+    --e50: 24 38 66; --e100: 30 48 84; --e200: 44 70 118; --e700: 140 176 236;
+    --s50: 11 17 30; --s100: 19 28 46; --s200: 38 50 74; --s300: 62 76 102; --s400: 120 134 158;
+    --s500: 150 163 184; --s600: 176 188 208; --s700: 203 212 227; --s800: 230 235 245; --s900: 241 244 250; --s950: 248 250 253;
+}
+
+@layer base {
+    html { font-size: 95%; max-width: 100%; overflow-x: hidden; }
+    html.dark { color-scheme: dark; }
+    body { background: #e9eff8; max-width: 100%; overflow-x: hidden; padding-top: env(safe-area-inset-top); -webkit-tap-highlight-color: transparent; }
+    .dark body { background: #070d1a; }
+    input[type=number] { -moz-appearance: textfield; }
+    input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input.inp, select.inp { font-size: 16px; }
+    @media (min-width: 1024px) { input.inp, select.inp { font-size: 1rem; } }
+    .dark select option { background: #101a2e; color: #e6ebf5; }
+    main, main > *, .grid > * { min-width: 0; }
+}
+
+@layer components {
+    .card { @apply bg-white/60 dark:bg-[rgba(20,31,54,.55)] backdrop-blur-lg rounded-3xl p-4 ring-1 ring-white/70 dark:ring-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,.85),0_8px_32px_-8px_rgba(17,44,89,.18)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,.07),0_10px_36px_-10px_rgba(0,0,0,.6)]; }
+    .btn { @apply inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 min-h-[2.9rem] font-semibold text-sm transition-all duration-200 active:scale-95 select-none cursor-pointer; }
+    .btn-p { @apply bg-emerald-600 text-white shadow-lg shadow-emerald-600/25 hover:bg-emerald-800 hover:-translate-y-0.5; }
+    .btn-o { @apply bg-white/60 dark:bg-white/7 backdrop-blur-md text-emerald-700 ring-1 ring-emerald-300/50 dark:ring-emerald-300/30 hover:bg-white/90 dark:hover:bg-white/15; }
+    .btn-d { @apply bg-rose-600 text-white hover:bg-rose-700; }
+    .inp { @apply w-full min-w-0 rounded-2xl bg-white/55 dark:bg-white/6 backdrop-blur-md ring-1 ring-slate-300/50 dark:ring-white/12 px-3.5 py-3 text-base outline-hidden transition tabular-nums focus:bg-white/90 dark:focus:bg-white/10 focus:ring-2 focus:ring-emerald-500; }
+    .ico { @apply w-11 h-11 shrink-0 rounded-2xl bg-white/70 dark:bg-white/8 ring-1 ring-white/80 dark:ring-white/10 text-emerald-700 grid place-items-center text-lg; }
+    .ibtn { @apply w-9 h-9 min-w-[2.4rem] min-h-[2.4rem] grid place-items-center rounded-xl bg-white/60 dark:bg-white/8 ring-1 ring-white/70 dark:ring-white/10 text-slate-600 transition cursor-pointer hover:bg-emerald-100 hover:text-emerald-700 active:scale-90 disabled:opacity-40 disabled:pointer-events-none; }
+    .rowx { @apply flex items-center gap-3 py-3 border-b border-slate-100 last:border-0; }
+    .mut { @apply text-slate-500 text-xs; }
+    .cat-h { @apply text-[10.5px] font-bold tracking-widest uppercase text-emerald-700 mt-5 mb-2; }
+    .modal-p { @apply w-full sm:max-w-md bg-white/80 dark:bg-[rgba(12,20,38,.88)] backdrop-blur-2xl ring-1 ring-white/70 dark:ring-white/10 rounded-t-3xl sm:rounded-3xl p-5 pb-8 max-h-[92vh] overflow-auto; }
+    .nav-l { @apply flex items-center gap-3 px-4 py-3 rounded-2xl cursor-pointer transition-all duration-200 text-slate-600 hover:bg-slate-100 hover:translate-x-1; }
+    .nav-l.nav-on { @apply bg-emerald-600 text-white shadow-lg shadow-emerald-600/25 font-semibold hover:translate-x-0 hover:bg-emerald-600; }
+    .bn-l { @apply flex-1 flex flex-col items-center gap-0.5 py-2 rounded-2xl text-[9.5px] cursor-pointer transition-all duration-300 active:scale-90 text-slate-500; }
+    .bn-l.bn-on { @apply bg-emerald-600 text-white shadow-md shadow-emerald-600/30 font-semibold; }
+    .seg-b { @apply rounded-xl inline-flex items-center justify-center transition-all duration-200 active:scale-90 text-slate-500 hover:text-slate-800 cursor-pointer; }
+    .seg-b.seg-on { @apply bg-emerald-600 text-white shadow hover:text-white; }
+}
+
+/* ---------- animasi & glass ---------- */
+.blobs { position: fixed; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
+.blobs i { position: absolute; border-radius: 50%; filter: blur(70px); animation: fl 18s ease-in-out infinite alternate; }
+.blobs i:nth-child(1) { width: 360px; height: 360px; right: -90px; top: -70px; background: #3a67ad; opacity: .5; }
+.blobs i:nth-child(2) { width: 300px; height: 300px; left: -90px; bottom: 8%; background: #f1ad2e; opacity: .32; animation-delay: -6s; }
+.blobs i:nth-child(3) { width: 280px; height: 280px; left: 38%; top: 34%; background: #3aa6b9; opacity: .28; animation-delay: -11s; }
+.dark .blobs { opacity: .5; }
+@keyframes fl { from { transform: translate(0, 0) scale(1); } to { transform: translate(50px, -40px) scale(1.15); } }
+@keyframes fu { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes tin { from { opacity: 0; transform: translateY(-16px) scale(.96); } to { opacity: 1; transform: none; } }
+.au { animation: fu .5s cubic-bezier(.2, .8, .2, 1) both; }
+.ti { animation: tin .35s cubic-bezier(.2, .8, .2, 1) both; }
+.m { opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+.m.on { opacity: 1; visibility: visible; }
+.m .pn { transform: translateY(60px) scale(.97); transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.m.on .pn { transform: none; }
+[data-w] { width: 0; transition: width .9s cubic-bezier(.2, .8, .2, 1); }
+html.tt * { transition: background-color .35s ease, color .35s ease, border-color .35s ease, box-shadow .35s ease !important; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ---------- halaman Belanja ---------- */
+.it.on { @apply ring-2 ring-emerald-500/80 bg-emerald-100/50; }
+.x { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+.x > div { overflow: hidden; }
+.on > .x { grid-template-rows: 1fr; }
