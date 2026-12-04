@@ -57,6 +57,14 @@ npm run build   # build produksi ke public/build
 - `resources/css/app.css` — tema (palet biru dongker, glass, mode gelap) & komponen
 - `public/sw.js`, `public/manifest.webmanifest` — PWA (butuh HTTPS atau localhost)
 
+## Push ke GitHub
+Repo: `git@github.com:hikmat20/belanja.git`
+```bash
+./scripts/push-to-github.sh "Tahap 1 & 2: login, master barang, belanja, riwayat, laporan"
+```
+Skrip ini menolak jika `.env` belum diabaikan git, lalu commit, menambahkan remote `origin`, dan push ke `main`. Butuh SSH key yang sudah terdaftar di GitHub (cek dengan `ssh -T git@github.com`).
+Setiap push ke `main` menjalankan CI (`.github/workflows/ci.yml`): install, build aset, dan `php artisan test`.
+
 ## Tes
 ```bash
 php artisan test
