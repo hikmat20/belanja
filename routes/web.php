@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ShoppingController;
 use Illuminate\Support\Facades\Route;
 
@@ -41,4 +42,13 @@ Route::middleware('auth')->group(function () {
 
     // Laporan
     Route::get('/laporan', [ReportController::class, 'index'])->name('laporan');
+
+    // Pengaturan
+    Route::get('/pengaturan', [SettingsController::class, 'index'])->name('pengaturan');
+    Route::put('/pengaturan/profil', [SettingsController::class, 'updateProfile'])->name('pengaturan.profil');
+    Route::put('/pengaturan/sandi', [SettingsController::class, 'updatePassword'])->name('pengaturan.sandi');
+    Route::post('/pengaturan/pengguna', [SettingsController::class, 'storeUser'])->name('pengaturan.pengguna.store');
+    Route::put('/pengaturan/pengguna/{user}', [SettingsController::class, 'updateUser'])->name('pengaturan.pengguna.update');
+    Route::patch('/pengaturan/pengguna/{user}/sandi', [SettingsController::class, 'resetPassword'])->name('pengaturan.pengguna.sandi');
+    Route::delete('/pengaturan/pengguna/{user}', [SettingsController::class, 'destroyUser'])->name('pengaturan.pengguna.destroy');
 });

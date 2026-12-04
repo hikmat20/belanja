@@ -40,6 +40,7 @@
             @foreach ($nav as $n)
                 <a href="{{ route($n[0]) }}" class="nav-l {{ request()->routeIs($n[3]) ? 'nav-on' : '' }}"><i class="bi {{ $n[2] }}"></i>{{ $n[1] }}</a>
             @endforeach
+            <a href="{{ route('pengaturan') }}" class="nav-l {{ request()->routeIs('pengaturan*') ? 'nav-on' : '' }}"><i class="bi bi-gear"></i>Pengaturan</a>
         </nav>
         <div class="mt-auto mb-3 flex items-center gap-3 p-1.5">
             <x-avatar :name="$me->name" />
@@ -51,6 +52,7 @@
 
     <main class="relative z-10 lg:ml-64 max-w-5xl w-full overflow-x-hidden px-4 pt-6 pb-40 lg:px-8 lg:pb-32">
         <div class="lg:hidden flex justify-end items-center gap-2 mb-2">
+            <a href="{{ route('pengaturan') }}" class="ibtn w-10 h-10 {{ request()->routeIs('pengaturan*') ? 'bg-emerald-600 text-white hover:bg-emerald-600 hover:text-white' : '' }}" title="Pengaturan"><i class="bi bi-gear"></i></a>
             <x-theme-switch />
             <form method="POST" action="{{ route('logout') }}">@csrf<button class="ibtn w-10 h-10" title="Keluar"><i class="bi bi-box-arrow-right"></i></button></form>
         </div>

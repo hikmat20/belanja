@@ -8,16 +8,11 @@
         <h1 class="text-xl font-bold text-center mt-4">BelanjaKeluarga</h1>
         <p class="mut text-center mt-1 mb-5 text-sm">Masuk untuk mencatat belanja keluarga</p>
 
-        <div class="grid grid-cols-2 gap-2 mb-4">
-            <button type="button" class="btn btn-o" onclick="quick('suami')"><i class="bi bi-person"></i> Suami</button>
-            <button type="button" class="btn btn-o" onclick="quick('istri')"><i class="bi bi-person-heart"></i> Istri</button>
-        </div>
-
         <form method="POST" action="{{ route('login.attempt') }}" class="space-y-3">
             @csrf
             <div>
                 <label class="mut" for="lu">Nama pengguna</label>
-                <input id="lu" name="username" value="{{ old('username') }}" class="inp mt-1" autocomplete="username" placeholder="suami / istri" required autofocus>
+                <input id="lu" name="username" value="{{ old('username') }}" class="inp mt-1" autocomplete="username" placeholder="Nama pengguna" required autofocus>
             </div>
             <div>
                 <label class="mut" for="lp">Kata sandi</label>
@@ -30,12 +25,7 @@
             <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" name="remember" value="1" class="w-4 h-4 accent-emerald-600"> Ingat saya</label>
             <button class="btn btn-p w-full">Masuk</button>
         </form>
-        <p class="mut text-center mt-5">Akun demo: <b>suami</b> atau <b>istri</b> · sandi <b>belanja123</b></p>
+        <p class="mut text-center mt-5">Akun keluarga dikelola lewat menu Pengaturan.</p>
     </div>
 </section>
 @endsection
-@push('scripts')
-<script>
-function quick(u){document.getElementById('lu').value=u;document.getElementById('lp').value='belanja123'}
-</script>
-@endpush
