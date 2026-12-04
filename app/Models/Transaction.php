@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Transaction extends Model
 {
-    protected $fillable = ['user_id', 'shopped_on', 'total'];
+    protected $fillable = ['client_uuid', 'user_id', 'shopped_on', 'total'];
 
     protected function casts(): array
     {

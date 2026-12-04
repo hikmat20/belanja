@@ -1,5 +1,5 @@
-// Service worker sederhana: halaman = network-first (data selalu segar), aset statis = cache-first.
-const V = 'bk-v1';
+// Service worker sederhana: halaman = network-first (data selalu segar, cadangan dari cache saat offline), aset statis = cache-first.
+const V = 'bk-v2';
 self.addEventListener('install', (e) => e.waitUntil(
   caches.open(V).then((c) => c.addAll(['/offline.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'])).then(() => self.skipWaiting())
 ));
@@ -12,7 +12,14 @@ self.addEventListener('fetch', (e) => {
   const u = new URL(r.url);
   if (u.origin !== location.origin) return;
   if (r.mode === 'navigate') {
-    e.respondWith(fetch(r).catch(() => caches.match('/offline.html')));
+    e.respondWith(fetch(r).then((res) => {
+      // Simpan salinan halaman agar form belanja tetap bisa dibuka saat offline.
+      if (res.ok && !u.pathname.startsWith('/login')) {
+        const cp = res.clone();
+        caches.open(V).then((c) => c.put(r, cp));
+      }
+      return res;
+    }).catch(() => caches.match(r).then((m) => m || caches.match('/offline.html'))));
     return;
   }
   if (u.pathname.startsWith('/build/') || u.pathname.startsWith('/icons/')) {

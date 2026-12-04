@@ -168,12 +168,61 @@ function showRev() {
     g('rev-total').textContent = rp(total);
     setView(true);
 }
-function submitForm() {
+const isEdit = @json((bool) $tx);
+const riwayatUrl = @json(route('riwayat'));
+
+function payload() {
+    const s = picked();
+    return {
+        shopped_on: g('fx').querySelector('[name=shopped_on]').value,
+        user_id: +g('fx').querySelector('[name=user_id]').value,
+        lines: s.map((r) => ({ item_id: +r.dataset.id, qty: num(r, '.iq'), price: num(r, '.ip') })),
+    };
+}
+
+async function simpanOffline(entry, jaringan = false) {
+    if (!window.bkQueue) return toast('Penyimpanan offline tidak tersedia di perangkat ini', true);
+    await window.bkQueue(entry);
+    toast(jaringan ? 'Jaringan terputus — belanja disimpan di perangkat' : 'Offline — belanja disimpan di perangkat');
+    setTimeout(() => {
+        rows().forEach((r) => {
+            const cb = r.querySelector('input[type=checkbox]');
+            if (cb.checked) { cb.checked = false; tog(cb); }
+        });
+        setView(false);
+        recalc();
+    }, 700);
+}
+
+async function submitForm() {
     const s = picked();
     if (!s.length) return toast('Pilih minimal satu barang', true);
     s.forEach((r) => { const p = r.querySelector('.ip'); if (!p.value) p.value = '0'; });
-    document.querySelectorAll('.js-save').forEach((b) => (b.disabled = true));
-    g('fx').submit();
+    const entry = payload();
+
+    if (!navigator.onLine) {
+        if (isEdit) return toast('Mengubah transaksi butuh koneksi', true);
+        return simpanOffline(entry);
+    }
+
+    const tombol = [...document.querySelectorAll('.js-save')];
+    tombol.forEach((b) => (b.disabled = true));
+
+    try {
+        const res = await fetch(g('fx').action, {
+            method: 'POST',
+            body: new FormData(g('fx')),
+            headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content },
+        });
+        const j = await res.json().catch(() => ({}));
+        if (res.ok && j.ok) return (location.href = j.redirect || riwayatUrl);
+        toast(j.errors ? Object.values(j.errors)[0][0] : (j.message || 'Gagal menyimpan'), true);
+    } catch (e) {
+        if (!isEdit) return simpanOffline(entry, true);
+        toast('Koneksi terputus, coba lagi', true);
+    }
+
+    tombol.forEach((b) => (b.disabled = false));
 }
 
 async function quickAdd() {

@@ -32,6 +32,7 @@ Route::middleware('auth')->group(function () {
     // Belanja (Tahap 2)
     Route::get('/belanja', [ShoppingController::class, 'create'])->name('belanja');
     Route::post('/belanja', [ShoppingController::class, 'store'])->name('belanja.store');
+    Route::post('/belanja/offline', [ShoppingController::class, 'syncOffline'])->name('belanja.offline');
     Route::post('/belanja/barang', [ShoppingController::class, 'quickItem'])->name('belanja.item');
 
     // Riwayat

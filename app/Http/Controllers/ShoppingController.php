@@ -7,6 +7,7 @@ use App\Models\Item;
 use App\Models\Transaction;
 use App\Models\TransactionItem;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,7 +27,7 @@ class ShoppingController extends Controller
         return $this->form($transaction->load('items'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         $data = $this->validated($request);
 
@@ -34,6 +35,11 @@ class ShoppingController extends Controller
             $tx = Transaction::create(['user_id' => $data['user_id'], 'shopped_on' => $data['shopped_on'], 'total' => 0]);
             $this->persist($tx, $data['lines']);
         });
+
+        // Halaman belanja mengirim lewat fetch agar bisa menampung mode offline.
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'redirect' => route('riwayat')]);
+        }
 
         return redirect()->route('riwayat')->with('ok', 'Transaksi berhasil disimpan!');
     }
@@ -48,6 +54,72 @@ class ShoppingController extends Controller
         });
 
         return redirect()->route('riwayat')->with('ok', 'Transaksi berhasil diperbarui.');
+    }
+
+    /**
+     * Terima antrean belanja yang dicatat saat offline.
+     * Setiap entri membawa uuid dari perangkat sehingga pengiriman ulang tidak membuat duplikat.
+     */
+    public function syncOffline(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'entries' => ['required', 'array', 'min:1', 'max:50'],
+            'entries.*.uuid' => ['required', 'uuid'],
+            'entries.*.shopped_on' => ['required', 'date'],
+            'entries.*.user_id' => ['required', 'exists:users,id'],
+            'entries.*.lines' => ['required', 'array', 'min:1'],
+            'entries.*.lines.*.item_id' => ['required', 'integer'],
+            'entries.*.lines.*.qty' => ['required', 'numeric', 'min:0.01', 'max:99999999'],
+            'entries.*.lines.*.price' => ['required', 'numeric', 'min:0', 'max:99999999999'],
+        ]);
+
+        $saved = 0;
+        $duplicate = 0;
+        $rejected = [];
+
+        foreach ($data['entries'] as $entry) {
+            if (Transaction::where('client_uuid', $entry['uuid'])->exists()) {
+                $duplicate++;
+
+                continue;
+            }
+
+            $ids = array_map('intval', array_column($entry['lines'], 'item_id'));
+            if (Item::whereIn('id', $ids)->count() !== count(array_unique($ids))) {
+                $rejected[] = ['uuid' => $entry['uuid'], 'message' => 'Ada barang yang sudah tidak tersedia.'];
+
+                continue;
+            }
+
+            try {
+                DB::transaction(function () use ($entry) {
+                    $tx = Transaction::create([
+                        'client_uuid' => $entry['uuid'],
+                        'user_id' => $entry['user_id'],
+                        'shopped_on' => $entry['shopped_on'],
+                        'total' => 0,
+                    ]);
+
+                    $lines = collect($entry['lines'])->keyBy('item_id')
+                        ->map(fn ($line) => ['qty' => $line['qty'], 'price' => $line['price']])->all();
+
+                    $this->persist($tx, $lines);
+                });
+            } catch (QueryException) {
+                // Kiriman ganda yang berbarengan: sudah tersimpan, anggap berhasil.
+                $duplicate++;
+
+                continue;
+            }
+
+            $saved++;
+        }
+
+        return response()->json([
+            'saved' => $saved,
+            'duplicate' => $duplicate,
+            'rejected' => $rejected,
+        ]);
     }
 
     /** Tambah barang baru dari halaman Belanja (AJAX). Mengembalikan HTML baris barang. */

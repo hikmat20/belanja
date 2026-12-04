@@ -1,4 +1,5 @@
 import Chart from 'chart.js/auto';
+import { initOffline } from './offline';
 
 window.Chart = Chart;
 
@@ -78,6 +79,7 @@ function anim() {
 document.addEventListener('DOMContentLoaded', () => {
     applyTheme();
     anim();
+    initOffline();
 });
 
 /* ---------- PWA ---------- */

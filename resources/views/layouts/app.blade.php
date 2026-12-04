@@ -56,6 +56,11 @@
             <x-theme-switch />
             <form method="POST" action="{{ route('logout') }}">@csrf<button class="ibtn w-10 h-10" title="Keluar"><i class="bi bi-box-arrow-right"></i></button></form>
         </div>
+        <div id="qbar" class="hidden au card mb-4 flex items-center gap-3 border-amber-300/70 bg-amber-50/80 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+            <i class="bi bi-cloud-arrow-up text-lg"></i>
+            <span id="qbar-t" class="flex-1 text-sm font-semibold truncate"></span>
+            <button type="button" id="qbar-sync" class="text-sm font-bold underline underline-offset-2">Sinkronkan</button>
+        </div>
         @yield('content')
     </main>
 
