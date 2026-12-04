@@ -42,6 +42,8 @@ Route::middleware('auth')->group(function () {
 
     // Laporan
     Route::get('/laporan', [ReportController::class, 'index'])->name('laporan');
+    Route::get('/laporan/ekspor', [ReportController::class, 'exportCsv'])->name('laporan.ekspor');
+    Route::get('/laporan/cetak', [ReportController::class, 'printReport'])->name('laporan.cetak');
 
     // Pengaturan
     Route::get('/pengaturan', [SettingsController::class, 'index'])->name('pengaturan');

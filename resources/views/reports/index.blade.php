@@ -1,15 +1,23 @@
 @extends('layouts.app')
 @section('title', 'Laporan')
 @section('content')
-<div class="au flex justify-between items-center gap-3 mb-4">
+<div class="au flex flex-wrap justify-between items-center gap-3 mb-4">
     <h1 class="text-2xl font-bold tracking-tight">Laporan</h1>
-    <form method="GET">
-        <select name="bulan" class="inp w-auto py-2 text-sm" onchange="this.form.submit()" aria-label="Bulan">
-            @foreach ($months->push($month)->unique()->sortDesc()->values() as $m)
-                <option value="{{ $m }}" @selected($m === $month)>{{ \Carbon\Carbon::parse($m.'-01')->translatedFormat('F Y') }}</option>
-            @endforeach
-        </select>
-    </form>
+    <div class="flex items-center gap-2">
+        <form method="GET">
+            <select name="bulan" class="inp w-auto py-2 text-sm" onchange="this.form.submit()" aria-label="Bulan">
+                @foreach ($months->push($month)->unique()->sortDesc()->values() as $m)
+                    <option value="{{ $m }}" @selected($m === $month)>{{ \Carbon\Carbon::parse($m.'-01')->translatedFormat('F Y') }}</option>
+                @endforeach
+            </select>
+        </form>
+        <a href="{{ route('laporan.ekspor', ['bulan' => $month]) }}" class="btn btn-o px-3 py-2 text-sm" title="Unduh Excel (CSV)">
+            <i class="bi bi-file-earmark-spreadsheet"></i> Excel
+        </a>
+        <a href="{{ route('laporan.cetak', ['bulan' => $month]) }}" target="_blank" rel="noopener" class="btn btn-o px-3 py-2 text-sm" title="Cetak atau simpan PDF">
+            <i class="bi bi-printer"></i> PDF
+        </a>
+    </div>
 </div>
 
 <div class="grid gap-4 lg:grid-cols-2">
