@@ -194,35 +194,44 @@ async function simpanOffline(entry, jaringan = false) {
     }, 700);
 }
 
+let mengirim = false;
+
 async function submitForm() {
-    const s = picked();
-    if (!s.length) return toast('Pilih minimal satu barang', true);
-    s.forEach((r) => { const p = r.querySelector('.ip'); if (!p.value) p.value = '0'; });
-    const entry = payload();
-
-    if (!navigator.onLine) {
-        if (isEdit) return toast('Mengubah transaksi butuh koneksi', true);
-        return simpanOffline(entry);
-    }
-
-    const tombol = [...document.querySelectorAll('.js-save')];
-    tombol.forEach((b) => (b.disabled = true));
+    if (mengirim) return; // cegah ketukan ganda membuat dua entri antrean
+    mengirim = true;
 
     try {
-        const res = await fetch(g('fx').action, {
-            method: 'POST',
-            body: new FormData(g('fx')),
-            headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content },
-        });
-        const j = await res.json().catch(() => ({}));
-        if (res.ok && j.ok) return (location.href = j.redirect || riwayatUrl);
-        toast(j.errors ? Object.values(j.errors)[0][0] : (j.message || 'Gagal menyimpan'), true);
-    } catch (e) {
-        if (!isEdit) return simpanOffline(entry, true);
-        toast('Koneksi terputus, coba lagi', true);
-    }
+        const s = picked();
+        if (!s.length) return toast('Pilih minimal satu barang', true);
+        s.forEach((r) => { const p = r.querySelector('.ip'); if (!p.value) p.value = '0'; });
+        const entry = payload();
 
-    tombol.forEach((b) => (b.disabled = false));
+        if (!navigator.onLine) {
+            if (isEdit) return toast('Mengubah transaksi butuh koneksi', true);
+            return simpanOffline(entry);
+        }
+
+        const tombol = [...document.querySelectorAll('.js-save')];
+        tombol.forEach((b) => (b.disabled = true));
+
+        try {
+            const res = await fetch(g('fx').action, {
+                method: 'POST',
+                body: new FormData(g('fx')),
+                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content },
+            });
+            const j = await res.json().catch(() => ({}));
+            if (res.ok && j.ok) return (location.href = j.redirect || riwayatUrl);
+            toast(j.errors ? Object.values(j.errors)[0][0] : (j.message || 'Gagal menyimpan'), true);
+        } catch (e) {
+            if (!isEdit) return simpanOffline(entry, true);
+            toast('Koneksi terputus, coba lagi', true);
+        }
+
+        tombol.forEach((b) => (b.disabled = false));
+    } finally {
+        mengirim = false;
+    }
 }
 
 async function quickAdd() {
