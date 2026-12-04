@@ -3,9 +3,16 @@ const DB_NAME = 'bk-offline';
 const STORE = 'antrean';
 const ENDPOINT = '/belanja/offline';
 
-const newUuid = () => (crypto.randomUUID
-    ? crypto.randomUUID()
-    : Date.now().toString(16) + '-' + Math.random().toString(16).slice(2));
+/** UUID v4; cadangan bila crypto.randomUUID tidak tersedia (browser lama). */
+function newUuid() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+        const r = (Math.random() * 16) | 0;
+
+        return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+    });
+}
 
 function openDb() {
     return new Promise((resolve, reject) => {
@@ -35,7 +42,7 @@ export async function queued() {
 
 /** Simpan satu belanja ke antrean perangkat. */
 export async function enqueue(entry) {
-    const row = { ...entry, uuid: entry.uuid || newUuid(), dibuat: new Date().toISOString() };
+    const row = { ...entry, uuid: entry.uuid || newUuid(), dibuat: new Date().toISOString(), status: 'menunggu' };
     await result((await makeStore('readwrite')).put(row));
     await refreshBar();
 
@@ -43,18 +50,44 @@ export async function enqueue(entry) {
 }
 
 async function hapus(uuids) {
+    if (!uuids.length) return;
     const store = await makeStore('readwrite');
     await Promise.all(uuids.map((uuid) => result(store.delete(uuid))));
+}
+
+async function tandaiGagal(uuid, pesan) {
+    const store = await makeStore('readwrite');
+    const row = await result(store.get(uuid));
+    if (!row) return;
+    row.status = 'gagal';
+    row.pesan = pesan;
+    await result(store.put(row));
+}
+
+/** Kosongkan antrean (dipakai tombol Buang). */
+export async function clearQueue() {
+    await result((await makeStore('readwrite')).clear());
+    await refreshBar();
 }
 
 async function refreshBar() {
     const bar = document.getElementById('qbar');
     if (!bar) return;
+
     const rows = await queued();
-    document.getElementById('qbar-t').textContent = rows.length
-        ? rows.length + ' belanja menunggu sinkron'
-        : '';
+    const gagal = rows.filter((r) => r.status === 'gagal');
+    const menunggu = rows.length - gagal.length;
+    const label = document.getElementById('qbar-t');
+
+    if (label) {
+        label.textContent = menunggu
+            ? menunggu + ' belanja menunggu sinkron' + (gagal.length ? ' · ' + gagal.length + ' gagal' : '')
+            : gagal.length + ' belanja gagal disinkronkan';
+        label.title = gagal.length ? (gagal[0].pesan || '') : '';
+    }
+
     bar.classList.toggle('hidden', rows.length === 0);
+    document.getElementById('qbar-sync')?.classList.toggle('hidden', menunggu === 0);
 }
 
 let syncing = false;
@@ -62,10 +95,16 @@ let syncing = false;
 /** Kirim antrean ke server. Aman dipanggil berkali-kali (uuid mencegah duplikat). */
 export async function sync() {
     if (syncing || !navigator.onLine) return null;
-    const rows = await queued();
-    if (!rows.length) return null;
+
+    const rows = (await queued()).filter((r) => r.status !== 'gagal');
+    if (!rows.length) {
+        await refreshBar();
+
+        return null;
+    }
 
     syncing = true;
+
     try {
         const token = document.querySelector('meta[name=csrf-token]')?.content;
         const res = await fetch(ENDPOINT, {
@@ -77,21 +116,26 @@ export async function sync() {
         });
 
         if (res.status === 419) {
-            window.toast?.('Sesi berakhir — muat ulang halaman agar antrean tersinkron.', true);
+            window.toast?.('Sesi berakhir — muat ulang halaman lalu login agar antrean tersinkron.', true);
 
             return null;
         }
 
-        if (!res.ok) return null;
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            console.error('Sinkronisasi ditolak', data);
+            window.toast?.(data.message || 'Server menolak antrean offline.', true);
 
-        const data = await res.json();
-        const ditolak = new Set((data.rejected || []).map((r) => r.uuid));
-        await hapus(rows.map((r) => r.uuid).filter((uuid) => !ditolak.has(uuid)));
+            return null;
+        }
+
+        const ditolak = data.rejected || [];
+        await hapus(rows.map((r) => r.uuid).filter((uuid) => !ditolak.some((d) => d.uuid === uuid)));
+        for (const d of ditolak) await tandaiGagal(d.uuid, d.message);
         await refreshBar();
 
         const berhasil = (data.saved || 0) + (data.duplicate || 0);
         if (berhasil) window.toast?.(berhasil + ' belanja offline tersinkron');
-        if (ditolak.size) window.toast?.(ditolak.size + ' belanja gagal disinkronkan', true);
 
         return data;
     } catch (e) {
@@ -112,8 +156,15 @@ export function initOffline() {
 
     addEventListener('online', () => sync());
     addEventListener('offline', refreshBar);
+
     document.getElementById('qbar-sync')?.addEventListener('click', () => {
         if (!navigator.onLine) return window.toast?.('Masih offline', true);
         sync();
+    });
+
+    document.getElementById('qbar-del')?.addEventListener('click', async () => {
+        if (!confirm('Buang semua belanja yang belum terkirim? Tindakan ini tidak bisa dibatalkan.')) return;
+        await clearQueue();
+        window.toast?.('Antrean dibuang');
     });
 }

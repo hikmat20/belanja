@@ -35,6 +35,13 @@ php artisan serve
 ```
 Login demo: `suami` / `istri`, sandi `belanja123` (ganti sebelum dipakai sungguhan; hapus `DemoTransactionSeeder` dari `DatabaseSeeder`).
 
+**Uji di HP lewat tunnel (ngrok/Cloudflare/Tailscale serve):**
+```bash
+php artisan serve --host=0.0.0.0 --port=8000
+ngrok http 8000                     # atau: cloudflared tunnel --url http://localhost:8000
+```
+`bootstrap/app.php` memakai `trustProxies(at: '*')` supaya header `X-Forwarded-Proto` dari tunnel dibaca dan aset dimuat lewat HTTPS (tanpa ini CSS/JS jadi "mixed content" dan tidak tampil). Uji Wi-Fi lokal (`http://192.168.x.x:8000`) tetap tidak mengaktifkan service worker karena bukan secure context; untuk uji offline penuh gunakan URL HTTPS.
+
 ## 4. Keputusan desain (jangan diubah tanpa diminta)
 - Mobile-first; **bottom navigation** di HP (Dashboard, Belanja, Daftar Barang, Riwayat, Laporan), **sidebar** di layar ≥1024px.
 - Palet **biru dongker (navy)** + aksen emas/coral; gaya **fintech modern** dengan **glassmorphism** (kartu kaca, blur, bola cahaya melayang di latar).
@@ -65,6 +72,7 @@ Jumlah default `-` pada sumber = **belum ditentukan** → disimpan `NULL` di `it
 - Autentikasi masih sederhana (tanpa email/reset via email). Akun seed `suami`/`istri` dengan sandi `belanja123` masih dibuat oleh `UserSeeder`; halaman login tidak lagi menampilkan sandi demo, dan sandi wajib diganti lewat menu **Pengaturan** setelah login pertama. Tidak ada pembatasan peran: semua pengguna yang login boleh mengelola pengguna lain, tetapi tidak bisa menghapus akun sendiri atau akun yang sudah punya riwayat transaksi.
 - Mengedit transaksi menimpa seluruh baris dan memakai master barang saat ini; baris tanpa `item_id` tidak ikut terbawa (kasus langka).
 - Antrean offline tersimpan per perangkat/peramban dan hanya berisi transaksi baru. Bila sesi login kedaluwarsa, sinkron tertahan (HTTP 419) sampai halaman dimuat ulang lalu login; bila barang sudah dihapus, entri ditolak dan tetap di antrean. Daftar barang di halaman offline adalah salinan terakhir saat halaman dibuka, jadi bisa tertinggal dari master.
+- Bar antrean menampilkan jumlah yang **menunggu** dan yang **gagal** (mis. barang sudah dihapus atau sesi kedaluwarsa); entri gagal tidak dikirim ulang otomatis dan bisa dibuang lewat tombol **Buang** (dengan konfirmasi). Antrean terikat pada satu origin browser, jadi antrean di `localhost` tidak ikut ke URL ngrok.
 - Laporan memuat data dengan Eloquent langsung (cukup untuk skala keluarga); belum ada cache/indeks tambahan selain `transactions.shopped_on`.
 - Mockup memakai Bootstrap Icons via paket npm; tidak ada font/ikon dari CDN pada versi Laravel.
 

@@ -60,6 +60,7 @@
             <i class="bi bi-cloud-arrow-up text-lg"></i>
             <span id="qbar-t" class="flex-1 text-sm font-semibold truncate"></span>
             <button type="button" id="qbar-sync" class="text-sm font-bold underline underline-offset-2">Sinkronkan</button>
+            <button type="button" id="qbar-del" class="text-sm font-semibold opacity-70 hover:opacity-100" title="Buang antrean">Buang</button>
         </div>
         @yield('content')
     </main>
