@@ -85,10 +85,10 @@ class ReportController extends Controller
             foreach ($rows as $row) {
                 fputcsv($out, [
                     Carbon::parse($row->shopped_on)->format('d/m/Y'),
-                    $row->category_name,
-                    $row->name,
+                    self::cell($row->category_name),
+                    self::cell($row->name),
                     self::decimal($row->qty),
-                    $row->unit,
+                    self::cell($row->unit),
                     self::decimal($row->price),
                     self::decimal($row->subtotal),
                 ], ';');
@@ -145,6 +145,17 @@ class ReportController extends Controller
             ->whereBetween('transactions.shopped_on', [$start->toDateString(), $start->copy()->endOfMonth()->toDateString()])
             ->orderBy('transactions.shopped_on')->orderBy('transaction_items.name')
             ->get(['transaction_items.*', 'transactions.shopped_on']);
+    }
+
+    /**
+     * Sel teks yang aman dibuka di Excel: awali dengan kutip bila diawali
+     * karakter yang bisa dibaca Excel sebagai awal formula (= + - @).
+     */
+    private static function cell(?string $value): string
+    {
+        $text = (string) $value;
+
+        return preg_match('/^[=+\-@\t\r]/', $text) === 1 ? "'".$text : $text;
     }
 
     /**

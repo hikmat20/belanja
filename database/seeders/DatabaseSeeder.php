@@ -11,7 +11,12 @@ class DatabaseSeeder extends Seeder
         $this->call([
             UserSeeder::class,
             MasterDataSeeder::class,
-            DemoTransactionSeeder::class,
         ]);
+
+        // Contoh transaksi hanya untuk pengembangan lokal, jangan sampai
+        // masuk ke database produksi.
+        if (app()->environment('local')) {
+            $this->call(DemoTransactionSeeder::class);
+        }
     }
 }

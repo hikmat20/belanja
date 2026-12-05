@@ -38,6 +38,25 @@ class SettingsController extends Controller
         return back()->with('ok', 'Profil diperbarui.');
     }
 
+    /**
+     * Pertanyaan rahasia dipakai halaman "Lupa kata sandi" saat pengguna
+     * tidak bisa masuk. Jawaban disimpan sebagai hash (cast "hashed").
+     */
+    public function updateSecurity(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'security_question' => ['required', 'string', 'max:150'],
+            'security_answer' => ['required', 'string', 'min:2', 'max:100'],
+        ]);
+
+        $request->user()->update([
+            'security_question' => trim($data['security_question']),
+            'security_answer' => mb_strtolower(trim($data['security_answer'])),
+        ]);
+
+        return back()->with('ok', 'Pertanyaan rahasia diperbarui.');
+    }
+
     public function updatePassword(Request $request): RedirectResponse
     {
         $data = $request->validate([

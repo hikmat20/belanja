@@ -105,6 +105,31 @@ class SettingsTest extends TestCase
         $this->assertTrue(Hash::check('belanja123', $user->fresh()->password));
     }
 
+    public function test_user_can_set_a_security_question_and_the_answer_is_hashed(): void
+    {
+        $user = $this->user();
+
+        $this->actingAs($user)->put('/pengaturan/keamanan', [
+            'security_question' => 'Nama panggilan ibu kandung?',
+            'security_answer' => 'Nama Ibu',
+        ])->assertRedirect()->assertSessionHas('ok');
+
+        $fresh = $user->fresh();
+        $this->assertSame('Nama panggilan ibu kandung?', $fresh->security_question);
+        $this->assertTrue(Hash::check('nama ibu', $fresh->security_answer));
+        $this->assertNotSame('Nama Ibu', $fresh->security_answer);
+    }
+
+    public function test_security_question_fields_are_required(): void
+    {
+        $user = $this->user();
+
+        $this->actingAs($user)->put('/pengaturan/keamanan', [
+            'security_question' => '',
+            'security_answer' => '',
+        ])->assertSessionHasErrors(['security_question', 'security_answer']);
+    }
+
     public function test_user_can_create_reset_and_delete_another_user(): void
     {
         $owner = $this->user();

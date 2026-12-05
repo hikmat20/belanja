@@ -76,6 +76,19 @@ class ReportExportTest extends TestCase
         $this->assertStringNotContainsString('Gula', $csv);
     }
 
+    public function test_csv_neutralises_cells_that_look_like_excel_formulas(): void
+    {
+        $user = $this->user();
+        $this->shopping($user, '2026-12-03', '=Sembako', [['name' => '=1+1', 'price' => 1000]]);
+
+        $csv = $this->actingAs($user)->get('/laporan/ekspor?bulan=2026-12')->streamedContent();
+
+        $this->assertStringContainsString("'=Sembako", $csv);
+        $this->assertStringContainsString("'=1+1", $csv);
+        $this->assertStringNotContainsString(';=Sembako', $csv);
+        $this->assertStringNotContainsString(';=1+1', $csv);
+    }
+
     public function test_csv_for_a_month_without_shopping_only_has_header_and_total(): void
     {
         $user = $this->user();

@@ -22,10 +22,27 @@
                 </div>
             </div>
             @error('username')<p class="text-rose-500 text-xs">{{ $message }}</p>@enderror
-            <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" name="remember" value="1" class="w-4 h-4 accent-emerald-600"> Ingat saya</label>
+            <div class="flex items-center justify-between gap-3">
+                <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" name="remember" value="1" class="w-4 h-4 accent-emerald-600"> Ingat saya</label>
+                <a href="{{ route('password.request') }}" class="text-sm font-semibold text-emerald-700 hover:underline">Lupa kata sandi?</a>
+            </div>
             <button class="btn btn-p w-full">Masuk</button>
         </form>
         <p class="mut text-center mt-5">Akun keluarga dikelola lewat menu Pengaturan.</p>
     </div>
 </section>
 @endsection
+
+@push('scripts')
+@if (session('logged_out'))
+<script>
+    // Setelah keluar, buang salinan halaman & antrean offline di perangkat ini.
+    if ('caches' in window) {
+        caches.keys().then((keys) => keys.forEach((key) => caches.delete(key)));
+    }
+    if ('indexedDB' in window) {
+        indexedDB.deleteDatabase('bk-offline');
+    }
+</script>
+@endif
+@endpush

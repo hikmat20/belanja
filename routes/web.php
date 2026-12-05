@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ForgotPasswordController;
 use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\ReportController;
@@ -13,6 +14,12 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.attempt');
+
+    // Lupa kata sandi lewat pertanyaan rahasia (tanpa email).
+    Route::get('/lupa-sandi', [ForgotPasswordController::class, 'showUsername'])->name('password.request');
+    Route::post('/lupa-sandi', [ForgotPasswordController::class, 'checkUsername'])->middleware('throttle:10,1')->name('password.username');
+    Route::get('/lupa-sandi/verifikasi', [ForgotPasswordController::class, 'showReset'])->name('password.reset');
+    Route::post('/lupa-sandi/verifikasi', [ForgotPasswordController::class, 'reset'])->middleware('throttle:10,1')->name('password.update');
 });
 
 Route::middleware('auth')->group(function () {
@@ -32,7 +39,7 @@ Route::middleware('auth')->group(function () {
     // Belanja (Tahap 2)
     Route::get('/belanja', [ShoppingController::class, 'create'])->name('belanja');
     Route::post('/belanja', [ShoppingController::class, 'store'])->name('belanja.store');
-    Route::post('/belanja/offline', [ShoppingController::class, 'syncOffline'])->name('belanja.offline');
+    Route::post('/belanja/offline', [ShoppingController::class, 'syncOffline'])->middleware('throttle:30,1')->name('belanja.offline');
     Route::post('/belanja/barang', [ShoppingController::class, 'quickItem'])->name('belanja.item');
 
     // Riwayat
@@ -49,6 +56,7 @@ Route::middleware('auth')->group(function () {
     // Pengaturan
     Route::get('/pengaturan', [SettingsController::class, 'index'])->name('pengaturan');
     Route::put('/pengaturan/profil', [SettingsController::class, 'updateProfile'])->name('pengaturan.profil');
+    Route::put('/pengaturan/keamanan', [SettingsController::class, 'updateSecurity'])->name('pengaturan.keamanan');
     Route::put('/pengaturan/sandi', [SettingsController::class, 'updatePassword'])->name('pengaturan.sandi');
     Route::post('/pengaturan/pengguna', [SettingsController::class, 'storeUser'])->name('pengaturan.pengguna.store');
     Route::put('/pengaturan/pengguna/{user}', [SettingsController::class, 'updateUser'])->name('pengaturan.pengguna.update');

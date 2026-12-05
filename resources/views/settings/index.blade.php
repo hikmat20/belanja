@@ -61,6 +61,37 @@
     </div>
 
     <div class="card au lg:col-span-2">
+        <h2 class="font-semibold mb-1">Pertanyaan rahasia</h2>
+        <p class="mut mb-4">Dipakai untuk memulihkan kata sandi lewat menu <b>Lupa kata sandi</b>. Jawaban tidak membedakan huruf besar/kecil.</p>
+        @if (blank($me->security_question))
+            <p class="mb-3 text-xs font-semibold text-amber-600"><i class="bi bi-exclamation-triangle"></i> Belum diatur — pemulihan sandi belum bisa dipakai untuk akun ini.</p>
+        @endif
+        <form method="POST" action="{{ route('pengaturan.keamanan') }}" class="space-y-3">
+            @csrf
+            @method('PUT')
+            <input type="hidden" name="_form" value="keamanan">
+            <div class="grid gap-3 sm:grid-cols-2">
+                <div>
+                    <label class="mut" for="sq">Pertanyaan</label>
+                    <input id="sq" name="security_question" class="inp mt-1" maxlength="150" required
+                           placeholder="mis. Nama panggilan ibu kandung?"
+                           value="{{ old('_form') === 'keamanan' ? old('security_question', $me->security_question) : $me->security_question }}">
+                </div>
+                <div>
+                    <label class="mut" for="sa">Jawaban baru</label>
+                    <input id="sa" name="security_answer" type="password" class="inp mt-1" autocomplete="off" maxlength="100" required
+                           placeholder="Ketik ulang jawaban untuk mengganti">
+                </div>
+            </div>
+            @if (old('_form') === 'keamanan')
+                @error('security_question')<p class="text-rose-500 text-xs">{{ $message }}</p>@enderror
+                @error('security_answer')<p class="text-rose-500 text-xs">{{ $message }}</p>@enderror
+            @endif
+            <button class="btn btn-p"><i class="bi bi-shield-check"></i> Simpan pertanyaan rahasia</button>
+        </form>
+    </div>
+
+    <div class="card au lg:col-span-2">
         <div class="flex justify-between items-center gap-3 mb-1">
             <h2 class="font-semibold">Kelola pengguna</h2>
             <button type="button" class="btn btn-o px-3.5" onclick="newUser()"><i class="bi bi-person-plus"></i> Tambah</button>
