@@ -1,0 +1,42 @@
+{
+    "packageId": "__TWA_PACKAGE_ID__",
+    "host": "__TWA_HOST__",
+    "name": "BelanjaKeluarga",
+    "launcherName": "Belanja",
+    "display": "standalone",
+    "orientation": "portrait",
+    "themeColor": "#112c59",
+    "themeColorDark": "#0b1424",
+    "navigationColor": "#112c59",
+    "navigationColorDark": "#0b1424",
+    "navigationDividerColor": "#112c59",
+    "navigationDividerColorDark": "#0b1424",
+    "backgroundColor": "#e9eff8",
+    "enableNotifications": false,
+    "startUrl": "/",
+    "iconUrl": "https://__TWA_HOST__/icons/icon-512.png",
+    "maskableIconUrl": "https://__TWA_HOST__/icons/maskable-512.png",
+    "splashScreenFadeOutDuration": 300,
+    "signingKey": {
+        "path": "./android.keystore",
+        "alias": "android"
+    },
+    "appVersion": "__TWA_VERSION_NAME__",
+    "appVersionCode": __TWA_VERSION_CODE__,
+    "shortcuts": [],
+    "generatorApp": "bubblewrap-cli",
+    "webManifestUrl": "https://__TWA_HOST__/manifest.webmanifest",
+    "fallbackType": "customtabs",
+    "features": {},
+    "alphaDependencies": {
+        "enabled": false
+    },
+    "enableSiteSettingsShortcut": true,
+    "isChromeOSOnly": false,
+    "isMetaQuest": false,
+    "fullScopeUrl": "https://__TWA_HOST__/",
+    "minSdkVersion": 24,
+    "fingerprints": [],
+    "additionalTrustedOrigins": [],
+    "retainedBundles": []
+}

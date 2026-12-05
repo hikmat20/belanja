@@ -22,7 +22,7 @@ Seluruh UI **berbahasa Indonesia**, mata uang **Rupiah** (`Rp 1.250.000`), tangg
 | 3b-1 | Ekspor laporan: CSV untuk Excel + halaman cetak/Simpan PDF | Selesai, teruji |
 | 3b-2 | Input belanja offline: antrean IndexedDB, sinkron otomatis saat online, anti-duplikat | Selesai, teruji |
 | 3b-3 | Lupa sandi lewat pertanyaan rahasia (tanpa email) + pertanyaan rahasia di Pengaturan | Selesai, teruji |
-| 3b-4 | APK/TWA (Bubblewrap) | Siap dibangun: endpoint `/.well-known/assetlinks.json` (`TWA_PACKAGE_NAME`, `TWA_SHA256`) + panduan README; butuh domain HTTPS tetap |
+| 3b-4 | APK/TWA (Bubblewrap) | Siap: `.github/workflows/apk.yml` + `twa/prepare.cjs` membangun APK/AAB lewat GitHub Actions (atau manual); endpoint `/.well-known/assetlinks.json`; butuh domain HTTPS tetap + secret keystore |
 
 **Status verifikasi (2026-12-05):** `php artisan test` lulus **45 tes / 176 assertion** (SQLite in-memory); migrasi `add_security_question_to_users_table` sudah dijalankan di MySQL lokal. `vendor/bin/pint --dirty` lulus. Uji klik manual di HP & desktop (termasuk unduh CSV, cetak PDF, belanja offline, dan alur lupa sandi) masih perlu dilakukan sebelum dipakai sungguhan.
 
@@ -83,7 +83,7 @@ Jumlah default `-` pada sumber = **belum ditentukan** → disimpan `NULL` di `it
 1. Uji regresi manual di HP & desktop: login/logout, **lupa sandi** (pertanyaan rahasia), CRUD barang & kategori, belanja offline + Sinkronkan + Buang, unduh CSV (buka di Excel), cetak/Simpan PDF, pengaturan pengguna, mode gelap, lebar 360px.
 2. Tambah tes untuk area yang belum tercakup: statistik dashboard, filter Riwayat, agregat Laporan (total/kategori/perbandingan bulan).
 3. Backup database otomatis (mis. command `belanja:backup` memakai `mysqldump` + jadwal Task Scheduler, simpan 14 hari terakhir).
-4. APK: `bubblewrap init/build` setelah situs tayang di domain HTTPS tetap, lalu isi `TWA_PACKAGE_NAME` + `TWA_SHA256` agar tanpa address bar (PWABuilder sebagai alternatif tanpa memasang Android SDK); Capacitor bila butuh fitur native (scan barcode, foto struk, notifikasi). Jika memakai Capacitor, siapkan API token (Sanctum).
+4. APK: jalankan workflow **APK (TWA)** setelah situs tayang di domain HTTPS tetap (secret `TWA_KEYSTORE_BASE64`, `TWA_KEYSTORE_PASSWORD`, `TWA_KEY_PASSWORD`), lalu isi `TWA_PACKAGE_NAME` + `TWA_SHA256` agar tanpa address bar; Capacitor bila butuh fitur native (scan barcode, foto struk, notifikasi). Jika memakai Capacitor, siapkan API token (Sanctum).
 
 ## 9. Alur kerja yang diminta pemilik
 - **Setiap ada perubahan, langsung commit & push ke GitHub** (`hikmat20/belanja`). Jika koneksi GitHub belum siap, **cek koneksinya dulu** sebelum bekerja.

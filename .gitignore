@@ -25,3 +25,21 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Hasil Bubblewrap (lihat README bagian APK)
+/twa/android.keystore
+/twa/twa-manifest.json
+/twa/manifest-checksum.txt
+/twa/assetlinks.json
+/twa/app
+/twa/.gradle
+/twa/gradle
+/twa/gradlew
+/twa/gradlew.bat
+/twa/settings.gradle
+/twa/build.gradle
+/twa/gradle.properties
+/twa/local.properties
+/twa/app-release-unsigned-aligned.apk
+/twa/app-release-signed.apk
+/twa/app-release-bundle.aab

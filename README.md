@@ -75,30 +75,39 @@ Buka URL `https://…` di HP, lalu **Tambahkan ke layar utama** untuk mencoba mo
 Aplikasi dibungkus sebagai **Trusted Web Activity**: isinya PWA yang sudah ada, jadi tidak ada kode kedua yang perlu dirawat.
 
 **Syarat**
-1. Situs sudah tayang di domain **HTTPS tetap** (mis. `https://belanja.contoh.id`). URL ini ditanam ke APK, jadi jangan memakai ngrok gratis yang berubah setiap restart.
-2. JDK 17 (`winget install Microsoft.OpenJDK.17`) dan Node.js. Android SDK diunduh otomatis oleh Bubblewrap (~3 GB).
-3. `npm i -g @bubblewrap/cli`
+1. Situs sudah tayang di domain **HTTPS tetap** (mis. `https://belanja.contoh.id`). URL ini ditanam ke APK dan ikonnya diunduh dari sana saat proyek Android disiapkan, jadi jangan memakai ngrok gratis yang berubah setiap restart.
+2. Keystore tetap (`android.keystore`) beserta kata sandinya. Keystore harus sama untuk setiap versi; kalau berubah, aplikasi lama tidak bisa diperbarui dan pengguna harus memasang ulang.
 
-**Build**
+### Lewat GitHub Actions (disarankan, tanpa memasang apa pun)
+Workflow `.github/workflows/apk.yml` membangun APK + AAB di runner Ubuntu (JDK 17 dan Android SDK sudah tersedia).
+
+Sekali saja, buat keystore di komputer (butuh JDK 17: `winget install Microsoft.OpenJDK.17`) lalu ubah ke base64:
 ```bash
-bubblewrap init --manifest https://belanja.contoh.id/manifest.webmanifest
-# isi applicationId (mis. id.belanjakeluarga), nama aplikasi; simpan android.keystore + kata sandinya
-bubblewrap build        # menghasilkan app-release-signed.apk, .aab, dan assetlinks.json
+keytool -genkeypair -v -keystore android.keystore -alias android \
+  -keyalg RSA -keysize 2048 -validity 10000 \
+  -storepass 'SANDI_ANDA' -keypass 'SANDI_ANDA' \
+  -dname "CN=BelanjaKeluarga, O=BelanjaKeluarga, C=ID"
+base64 -w0 android.keystore     # Windows: certutil -encode android.keystore keystore.b64
+```
+Tambahkan di GitHub **Settings → Secrets and variables → Actions**:
+
+| Secret | Isi |
+| --- | --- |
+| `TWA_KEYSTORE_BASE64` | keluaran base64 dari `android.keystore` |
+| `TWA_KEYSTORE_PASSWORD` | kata sandi keystore |
+| `TWA_KEY_PASSWORD` | kata sandi key (`android`) |
+
+Lalu **Actions → APK (TWA) → Run workflow**, isi domain, applicationId (mis. `id.belanjakeluarga`, harus sama dengan `TWA_PACKAGE_NAME` di server), dan versi. Hasilnya artifact `apk-twa-N` berisi `app-release-signed.apk`, `app-release-bundle.aab`, dan `assetlinks.json`; sidik jarinya juga tampil di ringkasan job.
+
+### Build manual (komputer atau server Linux)
+```bash
+npm i -g @bubblewrap/cli
+cd twa
+TWA_HOST=belanja.contoh.id TWA_PACKAGE_ID=id.belanjakeluarga TWA_VERSION_CODE=1 node prepare.cjs
+BUBBLEWRAP_KEYSTORE_PASSWORD='SANDI' BUBBLEWRAP_KEY_PASSWORD='SANDI' bubblewrap build --skipPwaValidation
 bubblewrap install      # bila HP tersambung lewat adb
 ```
-
-**Verifikasi kepemilikan domain**
-Setelah build, salin sidik jari sertifikat (dari `assetlinks.json` hasil build atau `keytool -list -v -keystore android.keystore`) ke `.env` server:
-```
-TWA_PACKAGE_NAME=id.belanjakeluarga
-TWA_SHA256=AA:BB:CC:...
-```
-Aplikasi menyediakan endpoint `/.well-known/assetlinks.json` (404 selama belum diisi). Uji dengan `curl https://belanja.contoh.id/.well-known/assetlinks.json`. Bila sidik jari cocok, APK tampil tanpa address bar; bila tidak, Chrome menampilkan address bar. Pastikan server (nginx/Apache) tidak memblokir folder titik seperti `.well-known`.
-
-**Distribusi**
-- **APK langsung:** kirim `app-release-signed.apk` ke HP, izinkan "instal dari sumber tidak dikenal".
-- **Play Store:** unggah `.aab` (akun developer sekali bayar), sertakan kebijakan privasi.
-- **Cadangkan `android.keystore` dan kata sandinya** — tanpa itu pembaruan aplikasi tidak bisa ditandatangani sama.
+`twa/prepare.cjs` mengisi `twa/twa-manifest.template.json` (warna, nama, ikon) lalu membuat proyek Android tanpa pertanyaan interaktif. Proyek hasil generate, `android.keystore`, dan APK/AAB diabaikan git.
 
 ## Deploy (ringkas)
 ```bash
