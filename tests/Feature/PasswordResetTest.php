@@ -39,17 +39,35 @@ class PasswordResetTest extends TestCase
     public function test_unknown_username_is_rejected(): void
     {
         $this->post('/lupa-sandi', ['username' => 'tidak-ada'])
-            ->assertSessionHasErrors('username');
+            ->assertSessionHasErrors(['username' => 'Nama pengguna tidak ditemukan.']);
 
         $this->assertNull(session('reset_user_id'));
     }
 
-    public function test_user_without_a_security_question_cannot_recover(): void
+    public function test_user_without_a_security_question_gets_a_helpful_message(): void
     {
         User::create(['name' => 'Suami', 'username' => 'suami', 'password' => 'belanja123']);
 
         $this->post('/lupa-sandi', ['username' => 'suami'])
             ->assertSessionHasErrors('username');
+
+        $this->assertStringContainsString('belum mengatur pertanyaan rahasia', session('errors')->first('username'));
+    }
+
+    public function test_dashboard_reminds_users_without_a_security_question(): void
+    {
+        $user = User::create(['name' => 'Suami', 'username' => 'suami', 'password' => 'belanja123']);
+
+        $this->actingAs($user)->get('/')
+            ->assertOk()
+            ->assertSee('Pertanyaan rahasia belum diatur');
+    }
+
+    public function test_dashboard_hides_the_reminder_when_a_question_is_set(): void
+    {
+        $this->actingAs($this->userWithQuestion())->get('/')
+            ->assertOk()
+            ->assertDontSee('Pertanyaan rahasia belum diatur');
     }
 
     public function test_username_step_shows_the_security_question(): void

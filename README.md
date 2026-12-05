@@ -48,7 +48,7 @@ Tidak memakai email. Setiap pengguna mengatur **pertanyaan rahasia** di menu **P
 2. Masukkan nama pengguna → aplikasi menampilkan pertanyaannya.
 3. Jawab pertanyaan + ketik kata sandi baru (minimal 8 karakter, diulang).
 
-Jawaban disimpan sebagai hash dan tidak membedakan huruf besar/kecil. Percobaan dibatasi 10 per menit. Pengguna yang belum mengatur pertanyaan rahasia harus meminta bantuan pengguna lain lewat menu **Pengaturan → Kelola pengguna** (reset sandi).
+Selama pertanyaan rahasia belum diatur, dashboard menampilkan pengingat dan daftar pengguna di Pengaturan menandai akun tersebut. Jawaban disimpan sebagai hash dan tidak membedakan huruf besar/kecil. Percobaan dibatasi 10 per menit. Pengguna yang belum mengatur pertanyaan rahasia harus meminta bantuan pengguna lain lewat menu **Pengaturan → Kelola pengguna** (reset sandi).
 
 ## Mode offline & PWA
 - Transaksi baru saat jaringan mati masuk antrean IndexedDB (`bk-offline`) lalu dikirim ke `POST /belanja/offline` saat kembali online, saat halaman dimuat, atau lewat tombol **Sinkronkan**.

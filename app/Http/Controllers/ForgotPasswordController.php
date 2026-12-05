@@ -27,9 +27,14 @@ class ForgotPasswordController extends Controller
 
         $user = User::where('username', mb_strtolower(trim($data['username'])))->first();
 
-        if (! $user || blank($user->security_question) || blank($user->security_answer)) {
+        if (! $user) {
+            throw ValidationException::withMessages(['username' => 'Nama pengguna tidak ditemukan.']);
+        }
+
+        if (blank($user->security_question) || blank($user->security_answer)) {
             throw ValidationException::withMessages([
-                'username' => 'Nama pengguna tidak ditemukan atau belum mengatur pertanyaan rahasia.',
+                'username' => 'Akun ini belum mengatur pertanyaan rahasia, jadi pemulihan mandiri belum bisa dipakai. '
+                    .'Masuk ke akun ini lalu buka Pengaturan, atau minta anggota keluarga lain mengatur ulang kata sandi lewat Pengaturan → Kelola pengguna.',
             ]);
         }
 

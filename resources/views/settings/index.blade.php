@@ -107,6 +107,9 @@
                             @if ($u->is($me))<span class="ml-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[9.5px]">Anda</span>@endif
                         </div>
                         <div class="mut">{{ '@'.$u->username }} · {{ $u->transactions_count }} transaksi</div>
+                        @if (blank($u->security_question))
+                            <div class="text-[11px] font-semibold text-amber-600"><i class="bi bi-shield-exclamation"></i> belum ada pertanyaan rahasia</div>
+                        @endif
                     </div>
                     <button type="button" class="ibtn" title="Edit" onclick="editUser(this)"
                             data-url="{{ route('pengaturan.pengguna.update', $u) }}" data-nm="{{ $u->name }}" data-un="{{ $u->username }}"><i class="bi bi-pencil"></i></button>

@@ -7,6 +7,20 @@
     <p class="mut text-sm mt-0.5">{{ now()->translatedFormat('l, j F Y') }} · {{ auth()->user()->name }}</p>
 </div>
 
+@if (blank(auth()->user()->security_question))
+<div id="sec-hint" class="card au mb-4 hidden">
+    <div class="flex items-start gap-3">
+        <div class="ico shrink-0"><i class="bi bi-shield-exclamation"></i></div>
+        <div class="flex-1 min-w-0">
+            <p class="font-semibold">Pertanyaan rahasia belum diatur</p>
+            <p class="mut text-sm">Tanpa pertanyaan rahasia, menu <b>Lupa kata sandi</b> tidak bisa dipakai untuk akun ini.</p>
+            <a href="{{ route('pengaturan') }}" class="btn btn-o mt-3"><i class="bi bi-shield-check"></i> Atur sekarang</a>
+        </div>
+        <button type="button" class="ibtn" onclick="dismissSecurityHint()" aria-label="Tutup"><i class="bi bi-x-lg"></i></button>
+    </div>
+</div>
+@endif
+
 <div class="grid gap-4 lg:grid-cols-2">
     <div class="space-y-4">
         <div class="au relative overflow-hidden rounded-[28px] p-5 text-white bg-linear-to-br from-[#1f4a8f] via-[#112c59] to-[#07142c] ring-1 ring-white/20 shadow-xl shadow-emerald-700/25">
@@ -72,7 +86,18 @@
 @endsection
 @push('scripts')
 <script>
+// Pengingat mengatur pertanyaan rahasia (bisa ditutup, diingat di perangkat ini).
+window.dismissSecurityHint = function () {
+    localStorage.setItem('bk_sec_hint', '1');
+    const el = document.getElementById('sec-hint');
+    el && el.remove();
+};
 document.addEventListener('DOMContentLoaded', () => {
+    const hint = document.getElementById('sec-hint');
+    if (hint) {
+        if (localStorage.getItem('bk_sec_hint') === '1') { hint.remove(); } else { hint.classList.remove('hidden'); }
+    }
+
     const labels = @json($cumLabels), data = @json($cumData);
     let chart;
     function draw() {
