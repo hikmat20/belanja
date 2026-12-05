@@ -1,5 +1,5 @@
 import Chart from 'chart.js/auto';
-import { initOffline } from './offline';
+import { initNetworkBadge, initOffline } from './offline';
 
 window.Chart = Chart;
 
@@ -79,6 +79,7 @@ function anim() {
 document.addEventListener('DOMContentLoaded', () => {
     applyTheme();
     anim();
+    initNetworkBadge();
     initOffline();
 });
 

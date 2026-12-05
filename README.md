@@ -53,6 +53,7 @@ Selama pertanyaan rahasia belum diatur, dashboard menampilkan pengingat dan daft
 ## Mode offline & PWA
 - Transaksi baru saat jaringan mati masuk antrean IndexedDB (`bk-offline`) lalu dikirim ke `POST /belanja/offline` saat kembali online, saat halaman dimuat, atau lewat tombol **Sinkronkan**.
 - `client_uuid` unik mencegah transaksi ganda saat kirim ulang.
+- Lencana **Offline** muncul di header selama perangkat tidak terhubung, dan toast memberi tahu saat koneksi terputus/pulih.
 - Antrean menunjukkan jumlah *menunggu* dan *gagal*; entri gagal (mis. barang sudah dihapus) bisa dibuang lewat tombol **Buang**.
 - Hanya transaksi baru yang bisa offline; mengubah transaksi lama tetap butuh koneksi.
 - Antrean terikat per perangkat & per origin. Saat logout, salinan halaman dan antrean di perangkat dibersihkan.

@@ -39,6 +39,13 @@ class OfflineSyncTest extends TestCase
         ];
     }
 
+    public function test_layout_shows_a_network_status_badge(): void
+    {
+        $this->actingAs($this->user())->get('/')
+            ->assertOk()
+            ->assertSee('data-net', false);
+    }
+
     public function test_guest_cannot_sync_offline_entries(): void
     {
         $this->postJson('/belanja/offline', ['entries' => []])->assertUnauthorized();

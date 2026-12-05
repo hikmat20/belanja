@@ -145,6 +145,24 @@ export async function sync() {
     }
 }
 
+/** Lencana "Offline" di header; selalu ada walau IndexedDB tidak didukung. */
+export function initNetworkBadge() {
+    const badges = () => document.querySelectorAll('[data-net]');
+    const paint = () => badges().forEach((el) => el.classList.toggle('hidden', navigator.onLine));
+
+    paint();
+
+    addEventListener('offline', () => {
+        paint();
+        window.toast?.('Koneksi terputus — belanja baru akan masuk antrean', true);
+    });
+
+    addEventListener('online', () => {
+        paint();
+        window.toast?.('Kembali online');
+    });
+}
+
 export function initOffline() {
     if (!('indexedDB' in window)) return;
 
