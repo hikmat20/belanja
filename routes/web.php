@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AssetLinksController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
@@ -10,6 +11,9 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ShoppingController;
 use Illuminate\Support\Facades\Route;
+
+// Verifikasi kepemilikan domain untuk aplikasi Android TWA (Bubblewrap).
+Route::get('/.well-known/assetlinks.json', AssetLinksController::class)->name('assetlinks');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

@@ -28,6 +28,23 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Aplikasi Android (TWA / Bubblewrap)
+    |--------------------------------------------------------------------------
+    |
+    | package_name: applicationId saat `bubblewrap init`
+    | sha256: sidik jari sertifikat penandatangan (boleh lebih dari satu,
+    |         pisahkan dengan koma) — dari `bubblewrap build` atau
+    |         `keytool -list -v -keystore android.keystore`.
+    |
+    */
+
+    'twa' => [
+        'package_name' => env('TWA_PACKAGE_NAME'),
+        'sha256' => env('TWA_SHA256'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

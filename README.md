@@ -71,6 +71,35 @@ ngrok http 8000          # atau: cloudflared tunnel --url http://localhost:8000
 ```
 Buka URL `https://…` di HP, lalu **Tambahkan ke layar utama** untuk mencoba mode offline. `bootstrap/app.php` sudah memercayai proxy sehingga aset tetap dimuat lewat HTTPS.
 
+## APK Android (TWA lewat Bubblewrap)
+Aplikasi dibungkus sebagai **Trusted Web Activity**: isinya PWA yang sudah ada, jadi tidak ada kode kedua yang perlu dirawat.
+
+**Syarat**
+1. Situs sudah tayang di domain **HTTPS tetap** (mis. `https://belanja.contoh.id`). URL ini ditanam ke APK, jadi jangan memakai ngrok gratis yang berubah setiap restart.
+2. JDK 17 (`winget install Microsoft.OpenJDK.17`) dan Node.js. Android SDK diunduh otomatis oleh Bubblewrap (~3 GB).
+3. `npm i -g @bubblewrap/cli`
+
+**Build**
+```bash
+bubblewrap init --manifest https://belanja.contoh.id/manifest.webmanifest
+# isi applicationId (mis. id.belanjakeluarga), nama aplikasi; simpan android.keystore + kata sandinya
+bubblewrap build        # menghasilkan app-release-signed.apk, .aab, dan assetlinks.json
+bubblewrap install      # bila HP tersambung lewat adb
+```
+
+**Verifikasi kepemilikan domain**
+Setelah build, salin sidik jari sertifikat (dari `assetlinks.json` hasil build atau `keytool -list -v -keystore android.keystore`) ke `.env` server:
+```
+TWA_PACKAGE_NAME=id.belanjakeluarga
+TWA_SHA256=AA:BB:CC:...
+```
+Aplikasi menyediakan endpoint `/.well-known/assetlinks.json` (404 selama belum diisi). Uji dengan `curl https://belanja.contoh.id/.well-known/assetlinks.json`. Bila sidik jari cocok, APK tampil tanpa address bar; bila tidak, Chrome menampilkan address bar. Pastikan server (nginx/Apache) tidak memblokir folder titik seperti `.well-known`.
+
+**Distribusi**
+- **APK langsung:** kirim `app-release-signed.apk` ke HP, izinkan "instal dari sumber tidak dikenal".
+- **Play Store:** unggah `.aab` (akun developer sekali bayar), sertakan kebijakan privasi.
+- **Cadangkan `android.keystore` dan kata sandinya** — tanpa itu pembaruan aplikasi tidak bisa ditandatangani sama.
+
 ## Deploy (ringkas)
 ```bash
 composer install --no-dev --optimize-autoloader
