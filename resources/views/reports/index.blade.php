@@ -11,6 +11,9 @@
                 @endforeach
             </select>
         </form>
+        <a href="{{ route('riwayat') }}" class="btn btn-o px-3 py-2 text-sm" title="Riwayat belanja">
+            <i class="bi bi-clock-history"></i> Riwayat
+        </a>
         <a href="{{ route('laporan.ekspor', ['bulan' => $month]) }}" class="btn btn-o px-3 py-2 text-sm" title="Unduh Excel (CSV)">
             <i class="bi bi-file-earmark-spreadsheet"></i> Excel
         </a>

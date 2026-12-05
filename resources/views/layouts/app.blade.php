@@ -28,6 +28,14 @@
             ['riwayat', 'Riwayat', 'bi-clock-history', 'riwayat*'],
             ['laporan', 'Laporan', 'bi-bar-chart', 'laporan*'],
         ];
+        // Navigasi bawah di HP: Riwayat dipindah ke halaman Laporan (tombol shortcut),
+        // kursi terakhir dipakai tombol Pengaturan yang membuka panel.
+        $mnav = [
+            ['dashboard', 'Dashboard', 'bi-house-door', 'dashboard'],
+            ['belanja', 'Belanja', 'bi-basket', 'belanja*'],
+            ['items.index', 'Daftar Barang', 'bi-list-check', 'items.*'],
+            ['laporan', 'Laporan', 'bi-bar-chart', 'laporan*'],
+        ];
         $me = auth()->user();
     @endphp
 
@@ -56,16 +64,12 @@
     </aside>
 
     <main class="relative z-10 lg:ml-64 max-w-5xl w-full overflow-x-hidden px-4 pt-6 pb-40 lg:px-8 lg:pb-32">
-        <div class="lg:hidden flex justify-end items-center gap-2 mb-2">
-            <div data-net class="hidden mr-auto">
+        <div class="lg:hidden flex items-center mb-2 empty:hidden">
+            <div data-net class="hidden">
                 <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
                     <i class="bi bi-wifi-off"></i> Offline
                 </span>
             </div>
-
-            <a href="{{ route('pengaturan') }}" class="ibtn w-10 h-10 {{ request()->routeIs('pengaturan*') ? 'bg-emerald-600 text-white hover:bg-emerald-600 hover:text-white' : '' }}" title="Pengaturan"><i class="bi bi-gear"></i></a>
-            <x-theme-switch />
-            <form method="POST" action="{{ route('logout') }}">@csrf<button class="ibtn w-10 h-10" title="Keluar"><i class="bi bi-box-arrow-right"></i></button></form>
         </div>
         <div id="qbar" class="hidden au card mb-4 flex items-center gap-3 border-amber-300/70 bg-amber-50/80 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
             <i class="bi bi-cloud-arrow-up text-lg"></i>
@@ -78,11 +82,37 @@
 
     <nav class="lg:hidden fixed z-40 inset-x-3 bottom-3" style="padding-bottom:env(safe-area-inset-bottom)">
         <div class="flex gap-1 p-1.5 bg-white/50 dark:bg-[rgba(12,20,38,.65)] backdrop-blur-2xl rounded-3xl shadow-xl shadow-slate-900/10 ring-1 ring-white/70 dark:ring-white/10">
-            @foreach ($nav as $n)
+            @foreach ($mnav as $n)
                 <a href="{{ route($n[0]) }}" class="bn-l {{ request()->routeIs($n[3]) ? 'bn-on' : '' }}"><i class="bi {{ $n[2] }} text-xl leading-none"></i>{{ str_replace('Daftar ', '', $n[1]) }}</a>
             @endforeach
+            <button type="button" class="bn-l {{ request()->routeIs('pengaturan*') ? 'bn-on' : '' }}" onclick="openM('#mn')" aria-haspopup="dialog">
+                <i class="bi bi-gear text-xl leading-none"></i>Pengaturan
+            </button>
         </div>
     </nav>
+
+    {{-- Panel pengaturan dari navigasi bawah: profil, tema, keluar. --}}
+    <div id="mn" class="m fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/30 backdrop-blur-md" onclick="if(event.target==this)closeM('#mn')">
+        <div class="pn modal-p">
+            <div class="flex items-center gap-3 mb-4">
+                <x-avatar :name="$me->name" />
+                <div class="flex-1 min-w-0">
+                    <div class="font-bold truncate">{{ $me->name }}</div>
+                    <div class="mut truncate">{{ '@'.$me->username }}</div>
+                </div>
+                <button type="button" class="ibtn" onclick="closeM('#mn')" aria-label="Tutup"><i class="bi bi-x-lg"></i></button>
+            </div>
+
+            <a href="{{ route('pengaturan') }}" class="btn btn-p w-full mb-4"><i class="bi bi-person-gear"></i> Profil &amp; pengaturan</a>
+
+            <p class="mut text-xs font-semibold mb-2">Tampilan</p>
+            <x-theme-switch :full="true" />
+
+            <form method="POST" action="{{ route('logout') }}" class="mt-4">@csrf
+                <button class="btn btn-o w-full text-rose-600 hover:text-rose-700"><i class="bi bi-box-arrow-right"></i> Keluar</button>
+            </form>
+        </div>
+    </div>
 @else
     <main class="relative z-10">@yield('content')</main>
 @endauth

@@ -59,6 +59,11 @@ Selama pertanyaan rahasia belum diatur, dashboard menampilkan pengingat dan daft
 - Antrean terikat per perangkat & per origin. Saat logout, salinan halaman dan antrean di perangkat dibersihkan.
 - Service worker (`public/sw.js`) butuh HTTPS atau `localhost`.
 
+## Navigasi di HP
+Navigasi bawah berisi **Dashboard · Belanja · Barang · Laporan · Pengaturan**.
+- **Riwayat** dibuka lewat tombol shortcut di halaman **Laporan**.
+- **Pengaturan** (paling kanan) membuka panel berisi profil, tautan *Profil & pengaturan*, pilihan tema (Terang/Gelap/Sistem), dan tombol **Keluar**.
+
 ## Uji di HP lewat HTTPS
 ```bash
 php artisan serve --host=0.0.0.0 --port=8000
