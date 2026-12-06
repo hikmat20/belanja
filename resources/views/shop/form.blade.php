@@ -221,7 +221,12 @@ async function submitForm() {
                 headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content },
             });
             const j = await res.json().catch(() => ({}));
-            if (res.ok && j.ok) return (location.href = j.redirect || riwayatUrl);
+            if (res.ok && j.ok) {
+                toast(j.message || 'Transaksi tersimpan');
+                const tujuan = j.redirect || riwayatUrl;
+                setTimeout(() => (location.href = tujuan), 900);
+                return;
+            }
             toast(j.errors ? Object.values(j.errors)[0][0] : (j.message || 'Gagal menyimpan'), true);
         } catch (e) {
             if (!isEdit) return simpanOffline(entry, true);

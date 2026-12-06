@@ -7,6 +7,7 @@ use App\Models\Item;
 use App\Models\Transaction;
 use App\Models\TransactionItem;
 use App\Models\User;
+use App\Support\Fmt;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -31,17 +32,22 @@ class ShoppingController extends Controller
     {
         $data = $this->validated($request);
 
-        DB::transaction(function () use ($data) {
+        $tx = DB::transaction(function () use ($data) {
             $tx = Transaction::create(['user_id' => $data['user_id'], 'shopped_on' => $data['shopped_on'], 'total' => 0]);
             $this->persist($tx, $data['lines']);
+
+            return $tx;
         });
 
+        $pesan = 'Tersimpan: '.$tx->items()->count().' barang · '.Fmt::rp($tx->total);
+
         // Halaman belanja mengirim lewat fetch agar bisa menampung mode offline.
+        // Pesan dikirim di JSON saja agar toast tidak tampil dua kali setelah pindah halaman.
         if ($request->expectsJson()) {
-            return response()->json(['ok' => true, 'redirect' => route('riwayat')]);
+            return response()->json(['ok' => true, 'message' => $pesan, 'redirect' => route('riwayat')]);
         }
 
-        return redirect()->route('riwayat')->with('ok', 'Transaksi berhasil disimpan!');
+        return redirect()->route('riwayat')->with('ok', $pesan);
     }
 
     public function update(Request $request, Transaction $transaction): RedirectResponse
@@ -53,7 +59,7 @@ class ShoppingController extends Controller
             $this->persist($transaction, $data['lines']);
         });
 
-        return redirect()->route('riwayat')->with('ok', 'Transaksi berhasil diperbarui.');
+        return redirect()->route('riwayat')->with('ok', 'Diperbarui: '.$transaction->items()->count().' barang · '.Fmt::rp($transaction->total));
     }
 
     /**
