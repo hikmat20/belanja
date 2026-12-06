@@ -118,6 +118,8 @@ php artisan config:cache route:cache view:cache
 ```
 Setel `.env` produksi: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://…`, `SESSION_SECURE_COOKIE=true`. Pastikan server meneruskan `X-Forwarded-Proto` dan HTTPS aktif agar PWA berjalan.
 
+Ikon PWA sengaja disimpan di `/img/icons/`, bukan `/icons/`: Apache Debian/Ubuntu punya `Alias /icons/` bawaan yang menutupi folder aplikasi sehingga ikon menjadi 404 (manifest dan APK TWA ikut gagal).
+
 ## Skema database
 | Tabel | Isi |
 |---|---|

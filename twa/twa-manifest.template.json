@@ -14,8 +14,8 @@
     "backgroundColor": "#e9eff8",
     "enableNotifications": false,
     "startUrl": "/",
-    "iconUrl": "https://__TWA_HOST__/icons/icon-512.png",
-    "maskableIconUrl": "https://__TWA_HOST__/icons/maskable-512.png",
+    "iconUrl": "https://__TWA_HOST__/img/icons/icon-512.png",
+    "maskableIconUrl": "https://__TWA_HOST__/img/icons/maskable-512.png",
     "splashScreenFadeOutDuration": 300,
     "signingKey": {
         "path": "./android.keystore",

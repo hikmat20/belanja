@@ -11,8 +11,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>@yield('title', 'BelanjaKeluarga') · BelanjaKeluarga</title>
     <link rel="manifest" href="/manifest.webmanifest">
-    <link rel="icon" type="image/png" href="/icons/icon-192.png">
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" href="/img/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png">
     <script>try{var m=localStorage.getItem("bk_theme")||"system";if(m=="dark"||(m=="system"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

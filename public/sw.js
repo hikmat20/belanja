@@ -1,7 +1,7 @@
 // Service worker sederhana: halaman = network-first (data selalu segar, cadangan dari cache saat offline), aset statis = cache-first.
-const V = 'bk-v2';
+const V = 'bk-v3';
 self.addEventListener('install', (e) => e.waitUntil(
-  caches.open(V).then((c) => c.addAll(['/offline.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'])).then(() => self.skipWaiting())
+  caches.open(V).then((c) => c.addAll(['/offline.html', '/manifest.webmanifest', '/img/icons/icon-192.png', '/img/icons/icon-512.png'])).then(() => self.skipWaiting())
 ));
 self.addEventListener('activate', (e) => e.waitUntil(
   caches.keys().then((k) => Promise.all(k.filter((x) => x !== V).map((x) => caches.delete(x)))).then(() => self.clients.claim())
@@ -22,7 +22,7 @@ self.addEventListener('fetch', (e) => {
     }).catch(() => caches.match(r).then((m) => m || caches.match('/offline.html'))));
     return;
   }
-  if (u.pathname.startsWith('/build/') || u.pathname.startsWith('/icons/')) {
+  if (u.pathname.startsWith('/build/') || u.pathname.startsWith('/img/icons/')) {
     e.respondWith(caches.match(r).then((m) => m || fetch(r).then((res) => {
       if (res.ok) { const cp = res.clone(); caches.open(V).then((c) => c.put(r, cp)); }
       return res;
