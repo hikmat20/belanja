@@ -69,6 +69,8 @@ jobs:
             curl -fsSL -o cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip
             unzip -q cmdline-tools.zip -d "$sdk/cmdline-tools"
             mv "$sdk/cmdline-tools/cmdline-tools" "$sdk/cmdline-tools/latest"
+            # Layout SDK lama: Bubblewrap mencari bin/ atau tools/ langsung di root SDK.
+            ln -sfn "$sdk/cmdline-tools/latest" "$sdk/tools"
             rm cmdline-tools.zip
           fi
 
