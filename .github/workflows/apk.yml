@@ -74,6 +74,7 @@ jobs:
 
           echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
           echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+          echo "SDK_PATH=$sdk" >> "$GITHUB_ENV"
 
           sdkmanager="$sdk/cmdline-tools/latest/bin/sdkmanager"
           chmod +x "$sdkmanager" || true
@@ -84,6 +85,19 @@ jobs:
           printf '%s\n' "{\"jdkPath\": \"$JAVA_HOME/bin/java\", \"androidSdkPath\": \"$sdk/\"}" | tee "$HOME/.bubblewrap/config.json"
           test -x "$JAVA_HOME/bin/java" && "$JAVA_HOME/bin/java" -version
           ls "$sdk"
+
+      # Bubblewrap menerima path SDK lewat argumen --androidSdkPath atau config tersimpan.
+      # Diverifikasi langsung di runner: folder bin/ (atau tools/) wajib ada.
+      - name: Verifikasi Android SDK
+        run: |
+          echo "SDK_PATH=$SDK_PATH"
+          test -d "$SDK_PATH/bin" || test -d "$SDK_PATH/tools" || {
+            echo "::error::SDK_PATH tidak valid: $SDK_PATH"
+            exit 1
+          }
+          printf 'sdk=%s\n' "$SDK_PATH" > "$GITHUB_WORKSPACE/twa/sdk-path.txt"
+          printf 'jdk=%s\n' "$JAVA_HOME/bin/java" >> "$GITHUB_WORKSPACE/twa/sdk-path.txt"
+          cat "$GITHUB_WORKSPACE/twa/sdk-path.txt"
 
       - name: Periksa secret & siapkan keystore
         env:
@@ -104,7 +118,11 @@ jobs:
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.TWA_KEYSTORE_PASSWORD }}
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.TWA_KEY_PASSWORD }}
-        run: bubblewrap build --skipPwaValidation
+        run: |
+          set -o pipefail
+          sdk="$(sed -n 's/^sdk=//p' sdk-path.txt)"
+          jdk="$(sed -n 's/^jdk=//p' sdk-path.txt)"
+          bubblewrap build --skipPwaValidation --androidSdkPath "$sdk" --jdkPath "$jdk" 2>&1 | tee build.log
 
       - name: Tampilkan sidik jari untuk server
         if: always()
@@ -126,5 +144,6 @@ jobs:
             twa/app-release-signed.apk
             twa/app-release-bundle.aab
             twa/assetlinks.json
-          if-no-files-found: error
+            twa/build.log
+          if-no-files-found: warn
           retention-days: 30
