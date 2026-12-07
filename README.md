@@ -95,7 +95,7 @@ Tambahkan di GitHub **Settings → Secrets and variables → Actions**:
 | --- | --- |
 | `TWA_KEYSTORE_BASE64` | keluaran base64 dari `android.keystore` |
 | `TWA_KEYSTORE_PASSWORD` | kata sandi keystore |
-| `TWA_KEY_PASSWORD` | kata sandi key (`android`) |
+| `TWA_KEY_PASSWORD` | kata sandi key, harus sama persis dengan `-keypass` saat `keytool` (contoh di atas: `SANDI_ANDA`). Bukan `android`. |
 
 Lalu **Actions → APK (TWA) → Run workflow**, isi domain, applicationId (mis. `id.belanjakeluarga`, harus sama dengan `TWA_PACKAGE_NAME` di server), dan versi. Hasilnya artifact `apk-twa-N` berisi `app-release-signed.apk`, `app-release-bundle.aab`, dan `assetlinks.json`; sidik jarinya juga tampil di ringkasan job.
 
