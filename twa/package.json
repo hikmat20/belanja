@@ -1,0 +1,8 @@
+{
+    "name": "belanja-keluarga-twa",
+    "private": true,
+    "description": "Generator proyek Android (TWA) untuk BelanjaKeluarga; dipakai twa/prepare.cjs",
+    "dependencies": {
+        "@bubblewrap/core": "^1.28.1"
+    }
+}

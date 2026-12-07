@@ -103,6 +103,7 @@ Lalu **Actions → APK (TWA) → Run workflow**, isi domain, applicationId (mis.
 ```bash
 npm i -g @bubblewrap/cli
 cd twa
+npm install
 TWA_HOST=belanja.contoh.id TWA_PACKAGE_ID=id.belanjakeluarga TWA_VERSION_CODE=1 node prepare.cjs
 BUBBLEWRAP_KEYSTORE_PASSWORD='SANDI' BUBBLEWRAP_KEY_PASSWORD='SANDI' bubblewrap build --skipPwaValidation
 bubblewrap install      # bila HP tersambung lewat adb

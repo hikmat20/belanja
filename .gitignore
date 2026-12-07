@@ -27,6 +27,7 @@ Homestead.yaml
 Thumbs.db
 
 # Hasil Bubblewrap (lihat README bagian APK)
+/twa/node_modules
 /twa/android.keystore
 /twa/twa-manifest.json
 /twa/manifest-checksum.txt
@@ -40,6 +41,7 @@ Thumbs.db
 /twa/build.gradle
 /twa/gradle.properties
 /twa/local.properties
+/twa/store_icon.png
 /twa/app-release-unsigned-aligned.apk
 /twa/app-release-signed.apk
 /twa/app-release-bundle.aab

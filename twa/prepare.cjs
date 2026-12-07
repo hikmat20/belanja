@@ -15,7 +15,18 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { ConsoleLog, TwaGenerator, TwaManifest } = require('@bubblewrap/core');
+let bubblewrap;
+try {
+    bubblewrap = require('@bubblewrap/core');
+} catch (error) {
+    console.error(
+        'Modul @bubblewrap/core tidak ditemukan. Jalankan "npm install" di folder twa/ lebih dulu ' +
+        '(di GitHub Actions langkah ini sudah disiapkan).',
+    );
+    throw error;
+}
+
+const { ConsoleLog, TwaGenerator, TwaManifest } = bubblewrap;
 
 const MANIFEST = 'twa-manifest.json';
 const TEMPLATE = 'twa-manifest.template.json';
