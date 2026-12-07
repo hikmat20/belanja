@@ -51,21 +51,34 @@ jobs:
           npm install --no-audit --no-fund
 
       # Bubblewrap berhenti dan menanyakan "Do you want Bubblewrap to install the JDK?", lalu
-      # menolak SDK bila config.json belum ada. Siapkan SDK, verifikasi, dan tulis config-nya.
+      # menolak SDK bila androidSdkPath tidak punya folder bin/ atau tools/.
+      # Runner tidak selalu punya SDK, jadi dicari dulu lalu dipasang bila tidak ada.
       - name: Siapkan Android SDK
         run: |
-          sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/android-sdk}}"
-          if [ ! -d "$sdk/tools" ] && [ ! -d "$sdk/bin" ]; then
-            echo "::error::Android SDK tidak ditemukan di $sdk (butuh folder bin/ atau tools/)."
-            exit 1
+          valid_sdk() { [ -n "$1" ] && { [ -d "$1/bin" ] || [ -d "$1/tools" ]; }; }
+
+          sdk=''
+          for kandidat in "${ANDROID_SDK_ROOT:-}" "${ANDROID_HOME:-}" "$HOME/android-sdk" /usr/local/lib/android/sdk; do
+            if valid_sdk "$kandidat"; then sdk="$kandidat"; break; fi
+          done
+
+          if ! valid_sdk "$sdk"; then
+            sdk="$HOME/android-sdk"
+            echo "Android SDK tidak ada di runner, memasang ke $sdk"
+            mkdir -p "$sdk/cmdline-tools"
+            curl -fsSL -o cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip
+            unzip -q cmdline-tools.zip -d "$sdk/cmdline-tools"
+            mv "$sdk/cmdline-tools/cmdline-tools" "$sdk/cmdline-tools/latest"
+            rm cmdline-tools.zip
           fi
 
+          echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+
           sdkmanager="$sdk/cmdline-tools/latest/bin/sdkmanager"
-          if [ -x "$sdkmanager" ]; then
-            yes | "$sdkmanager" --licenses > /dev/null || true
-            # Bubblewrap mensyaratkan platform & build-tools terpasang; runner tidak selalu memilikinya.
-            "$sdkmanager" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-          fi
+          chmod +x "$sdkmanager" || true
+          yes | "$sdkmanager" --licenses > /dev/null || true
+          "$sdkmanager" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
           mkdir -p "$HOME/.bubblewrap"
           printf '%s\n' "{\"jdkPath\": \"$JAVA_HOME/bin/java\", \"androidSdkPath\": \"$sdk/\"}" | tee "$HOME/.bubblewrap/config.json"
