@@ -50,19 +50,27 @@ jobs:
           echo "NODE_PATH=$(npm root -g)" >> "$GITHUB_ENV"
           npm install --no-audit --no-fund
 
-      # Bubblewrap berhenti dan menanyakan "Do you want Bubblewrap to install the JDK?"
-      # bila androidSdkPath kosong atau tidak ada. Siapkan dulu SDK + izin lisensinya.
+      # Bubblewrap berhenti dan menanyakan "Do you want Bubblewrap to install the JDK?", lalu
+      # menolak SDK bila config.json belum ada. Siapkan SDK, verifikasi, dan tulis config-nya.
       - name: Siapkan Android SDK
         run: |
           sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/android-sdk}}"
-          echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
-          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
-          yes | "$sdk/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          # Bubblewrap mensyaratkan build-tools & platform terpasang; runner tidak selalu memilikinya.
-          "$sdk/cmdline-tools/latest/bin/sdkmanager" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          if [ ! -d "$sdk/tools" ] && [ ! -d "$sdk/bin" ]; then
+            echo "::error::Android SDK tidak ditemukan di $sdk (butuh folder bin/ atau tools/)."
+            exit 1
+          fi
+
+          sdkmanager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$sdkmanager" ]; then
+            yes | "$sdkmanager" --licenses > /dev/null || true
+            # Bubblewrap mensyaratkan platform & build-tools terpasang; runner tidak selalu memilikinya.
+            "$sdkmanager" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          fi
+
           mkdir -p "$HOME/.bubblewrap"
-          printf '%s\n' "{\"jdkPath\": \"$JAVA_HOME/bin/java\", \"androidSdkPath\": \"$sdk/\"}" > "$HOME/.bubblewrap/config.json"
-          cat "$HOME/.bubblewrap/config.json"
+          printf '%s\n' "{\"jdkPath\": \"$JAVA_HOME/bin/java\", \"androidSdkPath\": \"$sdk/\"}" | tee "$HOME/.bubblewrap/config.json"
+          test -x "$JAVA_HOME/bin/java" && "$JAVA_HOME/bin/java" -version
+          ls "$sdk"
 
       - name: Periksa secret & siapkan keystore
         env:
