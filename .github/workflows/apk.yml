@@ -126,6 +126,18 @@ jobs:
           jdk="$(sed -n 's/^jdk=//p' sdk-path.txt)"
           bubblewrap build --skipPwaValidation --androidSdkPath "$sdk" --jdkPath "$jdk" 2>&1 | tee build.log
 
+      - name: Buat assetlinks.json dari sidik jari keystore
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.TWA_KEYSTORE_PASSWORD }}
+        run: |
+          fingerprint="$(keytool -list -v -keystore android.keystore -alias android -storepass:env KEYSTORE_PASSWORD | grep -m1 -o 'SHA256: [0-9A-F:]*' | cut -d' ' -f2)"
+          test -n "$fingerprint" || {
+            echo "::error::Sidik jari SHA-256 tidak ditemukan di keystore"
+            exit 1
+          }
+          printf '[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"%s","sha256_cert_fingerprints":["%s"]}}]\n' "$TWA_PACKAGE_ID" "$fingerprint" > assetlinks.json
+          cat assetlinks.json
+
       - name: Tampilkan sidik jari untuk server
         if: always()
         run: |
