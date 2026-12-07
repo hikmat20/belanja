@@ -84,7 +84,7 @@ jobs:
           "$sdkmanager" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
           mkdir -p "$HOME/.bubblewrap"
-          printf '%s\n' "{\"jdkPath\": \"$JAVA_HOME/bin/java\", \"androidSdkPath\": \"$sdk/\"}" | tee "$HOME/.bubblewrap/config.json"
+          printf '%s\n' "{\"jdkPath\": \"$JAVA_HOME\", \"androidSdkPath\": \"$sdk/\"}" | tee "$HOME/.bubblewrap/config.json"
           test -x "$JAVA_HOME/bin/java" && "$JAVA_HOME/bin/java" -version
           ls "$sdk"
 
@@ -98,7 +98,7 @@ jobs:
             exit 1
           }
           printf 'sdk=%s\n' "$SDK_PATH" > "$GITHUB_WORKSPACE/twa/sdk-path.txt"
-          printf 'jdk=%s\n' "$JAVA_HOME/bin/java" >> "$GITHUB_WORKSPACE/twa/sdk-path.txt"
+          printf 'jdk=%s\n' "$JAVA_HOME" >> "$GITHUB_WORKSPACE/twa/sdk-path.txt"
           cat "$GITHUB_WORKSPACE/twa/sdk-path.txt"
 
       - name: Periksa secret & siapkan keystore
